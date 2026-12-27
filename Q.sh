@@ -21,14 +21,14 @@ v()		{ local -n __var_tmp__="$1"; shift && __var_tmp__="$("$@")"; }
 i()		{ local e=$?; "$@"; return $e; }
 
 : 3
-OK()	{ VERBOSE :Q0: "${@:-ok}"; exit 0; }
-KO()	{ VERBOSE :Q1: FAIL: "$@"; exit 1; }
-DONE()	{ VERBOSE :Q2: done: "$@"; exit 2; }
-EXISTS() { VERBOSE :Q3: exists: "$@"; exit 3; }
-RUNNING() { VERBOSE :Q4: running: "$@"; exit 4; }
-WAIT()	{ VERBOSE :Q5: waiting: "$@"; exit 5; }
-HOLD()	{ VERBOSE :Q6: on-hold: "$@"; exit 6; }
-result() { ( "$@" ); RETVAL=$?; }
+OK()		{ VERBOSE :Q0: "${@:-ok}"; exit 0; }
+KO()		{ VERBOSE :Q1: FAIL: "$@"; exit 1; }
+DONE()		{ VERBOSE :Q2: done: "$@"; exit 2; }
+EXISTS()	{ VERBOSE :Q3: exists: "$@"; exit 3; }
+RUNNING()	{ VERBOSE :Q4: running: "$@"; exit 4; }
+WAIT()		{ VERBOSE :Q5: waiting: "$@"; exit 5; }
+HOLD()		{ VERBOSE :Q6: on-hold: "$@"; exit 6; }
+result()	{ ( "$@" ); RETVAL=$?; }
 
 : DBM database command args..
 DBM()
@@ -107,10 +107,10 @@ cmd_init()
   fi
 
   [ -e "$Q" ] && OOPS "$Q": already exists
-  x mkdir "$Q" || OOPS "$Q": cannot create directory
+  x mkdir $V "$Q" || OOPS "$Q": cannot create directory
   for a in "${DIRS[@]}"
   do
-	o mkdir "$Q/Q$a"
+	o mkdir $V "$Q/Q$a"
   done
   for a in "${FIFOS[@]}"
   do
@@ -240,7 +240,7 @@ cmd_all()	{ LIMIT=0; }
 #U limit N:	limit number of entries to process max
 cmd_limit()	{ check 1 1; numeric "$1"; LIMIT="$1"; }
 DEFAULT()	{ [ -n "$VERBOSE" ] || case "$1" in (1|true|:|x) VERBOSE=:;; (0|false|-) VERBOSE=false;; (*) INTERNAL "$@";; esac; }
-#U ok:	fail out of not ok
+#U ok:	bail out if not ok
 cmd_ok()	{ OKRUN=:; }
 #U ko:	ignore fails (default)
 cmd_ko()	{ OKRUN=; }
@@ -794,6 +794,7 @@ main()
 	declare -F "cmd_$CMD" >/dev/null || OOPS unknown command: "$CMD"
 	SHIFT=0
 	ARGS=$#
+	V=; "${VERBOSE:-false}" && V=-v
 	"cmd_$CMD" "$@"
 	[ 0 = $SHIFT ] || shift "$SHIFT" || INTERNAL $SHIFT
   done
